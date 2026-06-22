@@ -7,7 +7,40 @@ function App() {
   const [dashboard, setDashboard] = useState(null);
   const [brief, setBrief] = useState(null);
   const [region, setRegion] = useState(null);
+  const [leadResult, setLeadResult] = useState(null);
 
+  const [leadForm, setLeadForm] = useState({
+  company_name: "",
+  company_size: 100,
+  industry: "",
+  job_title: "",
+  pricing_page_views: 1,
+  email_opens: 1,
+  estimated_deal_value: 1000,
+  sales_stage: "Qualified",
+  region: "Victoria"
+  });
+
+  const analyzeLead = async () => {
+  try {
+    const response = await axios.post(
+      "https://revenueiq-ai-tnbx.onrender.com/leads",
+      leadForm
+    );
+
+    setLeadResult(response.data);
+
+    const dashboardResponse = await axios.get(
+      "https://revenueiq-ai-tnbx.onrender.com/dashboard"
+    );
+
+    setDashboard(dashboardResponse.data);
+
+  } catch (error) {
+    console.error(error);
+    alert("Failed to analyze lead");
+  }
+};
   useEffect(() => {
 
     axios
@@ -44,7 +77,110 @@ function App() {
       }}
     >
       <h1>🚀 RevenueIQ Dashboard</h1>
+         <div
+  style={{
+    border: "1px solid #ccc",
+    padding: "20px",
+    borderRadius: "10px",
+    marginTop: "20px",
+    marginBottom: "20px"
+  }}
+>
+  <h2>🎯 Lead Analyzer</h2>
 
+  <input
+    placeholder="Company Name"
+    value={leadForm.company_name}
+    onChange={(e) =>
+      setLeadForm({
+        ...leadForm,
+        company_name: e.target.value
+      })
+    }
+  />
+
+  <br /><br />
+
+  <input
+  placeholder="Industry"
+  value={leadForm.industry}
+  onChange={(e) =>
+    setLeadForm({
+      ...leadForm,
+      industry: e.target.value
+    })
+  }
+/>
+
+<br /><br />
+
+<input
+  type="number"
+  placeholder="Company Size"
+  value={leadForm.company_size}
+  onChange={(e) =>
+    setLeadForm({
+      ...leadForm,
+      company_size: Number(e.target.value)
+    })
+  }
+/>
+
+<br /><br />
+
+<input
+  type="number"
+  placeholder="Pricing Page Views"
+  value={leadForm.pricing_page_views}
+  onChange={(e) =>
+    setLeadForm({
+      ...leadForm,
+      pricing_page_views: Number(e.target.value)
+    })
+  }
+/>
+
+<br /><br />
+
+<input
+  type="number"
+  placeholder="Email Opens"
+  value={leadForm.email_opens}
+  onChange={(e) =>
+    setLeadForm({
+      ...leadForm,
+      email_opens: Number(e.target.value)
+    })
+  }
+/>
+
+<br /><br />
+
+<input
+  type="number"
+  placeholder="Deal Value"
+  value={leadForm.estimated_deal_value}
+  onChange={(e) =>
+    setLeadForm({
+      ...leadForm,
+      estimated_deal_value: Number(e.target.value)
+    })
+  }
+/>
+
+<br /><br />
+
+<button onClick={analyzeLead}>
+  Analyze Lead
+</button>
+
+  {leadResult && (
+    <div style={{ marginTop: "20px" }}>
+      <h3>🔥 Score: {leadResult.score}</h3>
+      <h3>🏆 Tier: {leadResult.tier}</h3>
+    </div>
+  )}
+</div> 
       <div
         style={{
           display: "grid",
